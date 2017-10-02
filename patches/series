@@ -127,7 +127,6 @@ smp-hotplug-Move-unparking-of-percpu-threads-to-the-.patch
 0004-hrtimer-Cleanup-clock-argument-in-schedule_hrtimeout.patch
 0005-hrtimer-Switch-for-loop-to-_ffs-evaluation.patch
 0006-hrtimer-Store-running-timer-in-hrtimer_clock_base.patch
-hrtimer-Remove-hrtimer_peek_ahead_timers-leftovers.patch
 0007-hrtimer-Reduce-conditional-code-hres_active.patch
 0008-hrtimer-Reduce-conditional-code-expires_next-next_ti.patch
 0009-hrtimer-Reduce-conditional-code-hrtimer_reprogram.patch
