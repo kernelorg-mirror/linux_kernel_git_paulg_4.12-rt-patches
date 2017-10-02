@@ -1,18 +1,15 @@
-Subject: sched: Move mmdrop to RCU on RT
+From 4a7dc55ac5d4cb0ddf2192703b291c442dd13dd9 Mon Sep 17 00:00:00 2001
 From: Thomas Gleixner <tglx@linutronix.de>
-Date: Mon, 06 Jun 2011 12:20:33 +0200
+Date: Mon, 6 Jun 2011 12:20:33 +0200
+Subject: [PATCH] sched: Move mmdrop to RCU on RT
 
 Takes sleeping locks and calls into the memory allocator, so nothing
 we want to do in task switch and oder atomic contexts.
 
 Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
----
- include/linux/mm_types.h |    4 ++++
- include/linux/sched/mm.h |   11 +++++++++++
- kernel/fork.c            |   13 +++++++++++++
- kernel/sched/core.c      |   19 +++++++++++++++++--
- 4 files changed, 45 insertions(+), 2 deletions(-)
 
+diff --git a/include/linux/mm_types.h b/include/linux/mm_types.h
+index f60f45fe226f..c66abbd21403 100644
 --- a/include/linux/mm_types.h
 +++ b/include/linux/mm_types.h
 @@ -11,6 +11,7 @@
@@ -33,9 +30,11 @@ Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
  #ifdef CONFIG_HUGETLB_PAGE
  	atomic_long_t hugetlb_usage;
  #endif
+diff --git a/include/linux/sched/mm.h b/include/linux/sched/mm.h
+index 830953ebb391..b3b3198ab1dc 100644
 --- a/include/linux/sched/mm.h
 +++ b/include/linux/sched/mm.h
-@@ -42,6 +42,17 @@ static inline void mmdrop(struct mm_stru
+@@ -42,6 +42,17 @@ static inline void mmdrop(struct mm_struct *mm)
  		__mmdrop(mm);
  }
  
@@ -53,6 +52,8 @@ Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
  static inline void mmdrop_async_fn(struct work_struct *work)
  {
  	struct mm_struct *mm = container_of(work, struct mm_struct, async_put_work);
+diff --git a/kernel/fork.c b/kernel/fork.c
+index ea7a8f9557e3..99de80308d12 100644
 --- a/kernel/fork.c
 +++ b/kernel/fork.c
 @@ -885,6 +885,19 @@ void __mmdrop(struct mm_struct *mm)
@@ -75,9 +76,11 @@ Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
  static inline void __mmput(struct mm_struct *mm)
  {
  	VM_BUG_ON(atomic_read(&mm->mm_users));
+diff --git a/kernel/sched/core.c b/kernel/sched/core.c
+index c9c52e3deeb7..c99bbe08ee1b 100644
 --- a/kernel/sched/core.c
 +++ b/kernel/sched/core.c
-@@ -2784,8 +2784,12 @@ static struct rq *finish_task_switch(str
+@@ -2784,8 +2784,12 @@ static struct rq *finish_task_switch(struct task_struct *prev)
  	finish_arch_post_lock_switch();
  
  	fire_sched_in_preempt_notifiers(current);
@@ -91,7 +94,7 @@ Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
  	if (unlikely(prev_state == TASK_DEAD)) {
  		if (prev->sched_class->task_dead)
  			prev->sched_class->task_dead(prev);
-@@ -5611,6 +5615,8 @@ void sched_setnuma(struct task_struct *p
+@@ -5611,6 +5615,8 @@ void sched_setnuma(struct task_struct *p, int nid)
  #endif /* CONFIG_NUMA_BALANCING */
  
  #ifdef CONFIG_HOTPLUG_CPU
@@ -101,7 +104,7 @@ Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
   * Ensure that the idle task is using init_mm right before its CPU goes
   * offline.
 @@ -5625,7 +5631,12 @@ void idle_task_exit(void)
- 		switch_mm(mm, &init_mm, current);
+ 		switch_mm_irqs_off(mm, &init_mm, current);
  		finish_arch_post_lock_switch();
  	}
 -	mmdrop(mm);
@@ -125,3 +128,6 @@ Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
  	return 0;
  }
  #endif
+-- 
+2.1.4
+
