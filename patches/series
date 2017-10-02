@@ -52,7 +52,6 @@ smp-hotplug-Move-unparking-of-percpu-threads-to-the-.patch
 ###
 # get_online_cpus() rework.
 # cpus_allowed queue from sched/core
-0001-ia64-topology-Remove-cpus_allowed-manipulation.patch
 0002-workqueue-Provide-work_on_cpu_safe.patch
 0003-ia64-salinfo-Replace-racy-task-affinity-logic.patch
 0004-ia64-sn-hwperf-Replace-racy-task-affinity-logic.patch
