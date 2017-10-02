@@ -1,6 +1,7 @@
-Subject: rt: Introduce cpu_chill()
+From 14fca5ada8b363ac6fd26398730e352a9ec1fe76 Mon Sep 17 00:00:00 2001
 From: Thomas Gleixner <tglx@linutronix.de>
-Date: Wed, 07 Mar 2012 20:51:03 +0100
+Date: Wed, 7 Mar 2012 20:51:03 +0100
+Subject: [PATCH] rt: Introduce cpu_chill()
 
 Retry loops on RT might loop forever when the modifying side was
 preempted. Add cpu_chill() to replace cpu_relax(). cpu_chill()
@@ -80,14 +81,12 @@ Steven Rostedt changed it to use a hrtimer instead of msleep():
 Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
 Signed-off-by: Steven Rostedt <rostedt@goodmis.org>
 Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
----
- include/linux/delay.h |    6 ++++++
- kernel/time/hrtimer.c |   19 +++++++++++++++++++
- 2 files changed, 25 insertions(+)
 
+diff --git a/include/linux/delay.h b/include/linux/delay.h
+index 2ecb3c46b20a..8f2787f07f7d 100644
 --- a/include/linux/delay.h
 +++ b/include/linux/delay.h
-@@ -63,4 +63,10 @@ static inline void ssleep(unsigned int s
+@@ -63,4 +63,10 @@ static inline void ssleep(unsigned int seconds)
  	msleep(seconds * 1000);
  }
  
@@ -98,10 +97,12 @@ Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
 +#endif
 +
  #endif /* defined(_LINUX_DELAY_H) */
+diff --git a/kernel/time/hrtimer.c b/kernel/time/hrtimer.c
+index 532627886bda..2e6cadc9ec75 100644
 --- a/kernel/time/hrtimer.c
 +++ b/kernel/time/hrtimer.c
-@@ -1782,6 +1782,25 @@ SYSCALL_DEFINE2(nanosleep, struct timesp
- 	return hrtimer_nanosleep(&tu, rmtp, HRTIMER_MODE_REL, CLOCK_MONOTONIC);
+@@ -1784,6 +1784,25 @@ SYSCALL_DEFINE2(nanosleep, struct timespec __user *, rqtp,
+ 	return hrtimer_nanosleep(&tu64, rmtp, HRTIMER_MODE_REL, CLOCK_MONOTONIC);
  }
  
 +#ifdef CONFIG_PREEMPT_RT_FULL
@@ -126,3 +127,6 @@ Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
  /*
   * Functions related to boot-time initialization:
   */
+-- 
+2.1.4
+
