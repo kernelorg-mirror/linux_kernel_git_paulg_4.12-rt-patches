@@ -1,3 +1,4 @@
+From 5b0215a04f8042b9689c43b21c7a05c79b689680 Mon Sep 17 00:00:00 2001
 From: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
 Date: Mon, 4 Sep 2017 18:31:50 +0200
 Subject: [PATCH] hrtimer: consolidate hrtimer_init() + hrtimer_init_sleeper()
@@ -8,18 +9,12 @@ hrtimer object with hrtimer_init(). Lets make the initialisation of the
 hrtimer object part of hrtimer_init_sleeper().
 
 Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
----
- block/blk-mq.c          |    3 +--
- include/linux/hrtimer.h |   19 ++++++++++++++++---
- include/linux/wait.h    |    5 ++---
- kernel/futex.c          |   19 ++++++++-----------
- kernel/time/hrtimer.c   |   47 ++++++++++++++++++++++++++++++++++++++---------
- net/core/pktgen.c       |    4 ++--
- 6 files changed, 67 insertions(+), 30 deletions(-)
 
+diff --git a/block/blk-mq.c b/block/blk-mq.c
+index bf90684a007a..91b723317239 100644
 --- a/block/blk-mq.c
 +++ b/block/blk-mq.c
-@@ -2848,10 +2848,9 @@ static bool blk_mq_poll_hybrid_sleep(str
+@@ -2779,10 +2779,9 @@ static bool blk_mq_poll_hybrid_sleep(struct request_queue *q,
  	kt = nsecs;
  
  	mode = HRTIMER_MODE_REL;
@@ -31,9 +26,11 @@ Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
  	do {
  		if (test_bit(REQ_ATOM_COMPLETE, &rq->atomic_flags))
  			break;
+diff --git a/include/linux/hrtimer.h b/include/linux/hrtimer.h
+index 6b46bdcec2f0..3214d9ac2002 100644
 --- a/include/linux/hrtimer.h
 +++ b/include/linux/hrtimer.h
-@@ -358,10 +358,17 @@ DECLARE_PER_CPU(struct tick_device, tick
+@@ -358,10 +358,17 @@ DECLARE_PER_CPU(struct tick_device, tick_cpu_device);
  /* Initialize timers: */
  extern void hrtimer_init(struct hrtimer *timer, clockid_t which_clock,
  			 enum hrtimer_mode mode);
@@ -51,7 +48,7 @@ Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
  
  extern void destroy_hrtimer_on_stack(struct hrtimer *timer);
  #else
-@@ -371,6 +378,15 @@ static inline void hrtimer_init_on_stack
+@@ -371,6 +378,15 @@ static inline void hrtimer_init_on_stack(struct hrtimer *timer,
  {
  	hrtimer_init(timer, which_clock, mode);
  }
@@ -67,7 +64,7 @@ Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
  static inline void destroy_hrtimer_on_stack(struct hrtimer *timer) { }
  #endif
  
-@@ -472,9 +488,6 @@ extern long hrtimer_nanosleep(struct tim
+@@ -472,9 +488,6 @@ extern long hrtimer_nanosleep(struct timespec64 *rqtp,
  			      const clockid_t clockid);
  extern long hrtimer_nanosleep_restart(struct restart_block *restart_block);
  
@@ -77,6 +74,8 @@ Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
  extern int schedule_hrtimeout_range(ktime_t *expires, u64 delta,
  						const enum hrtimer_mode mode);
  extern int schedule_hrtimeout_range_clock(ktime_t *expires,
+diff --git a/include/linux/wait.h b/include/linux/wait.h
+index db076ca7f11d..0c63fb99f8ff 100644
 --- a/include/linux/wait.h
 +++ b/include/linux/wait.h
 @@ -508,9 +508,8 @@ do {									\
@@ -91,9 +90,11 @@ Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
  	if ((timeout) != KTIME_MAX)				\
  		hrtimer_start_range_ns(&__t.timer, timeout,		\
  				       current->timer_slack_ns,		\
+diff --git a/kernel/futex.c b/kernel/futex.c
+index fd9c40f51866..824435d202c6 100644
 --- a/kernel/futex.c
 +++ b/kernel/futex.c
-@@ -2500,10 +2500,9 @@ static int futex_wait(u32 __user *uaddr,
+@@ -2500,10 +2500,9 @@ static int futex_wait(u32 __user *uaddr, unsigned int flags, u32 val,
  	if (abs_time) {
  		to = &timeout;
  
@@ -107,7 +108,7 @@ Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
  		hrtimer_set_expires_range_ns(&to->timer, *abs_time,
  					     current->timer_slack_ns);
  	}
-@@ -2599,9 +2598,8 @@ static int futex_lock_pi(u32 __user *uad
+@@ -2599,9 +2598,8 @@ static int futex_lock_pi(u32 __user *uaddr, unsigned int flags,
  
  	if (time) {
  		to = &timeout;
@@ -119,7 +120,7 @@ Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
  		hrtimer_set_expires(&to->timer, *time);
  	}
  
-@@ -3011,10 +3009,9 @@ static int futex_wait_requeue_pi(u32 __u
+@@ -3011,10 +3009,9 @@ static int futex_wait_requeue_pi(u32 __user *uaddr, unsigned int flags,
  
  	if (abs_time) {
  		to = &timeout;
@@ -133,9 +134,11 @@ Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
  		hrtimer_set_expires_range_ns(&to->timer, *abs_time,
  					     current->timer_slack_ns);
  	}
+diff --git a/kernel/time/hrtimer.c b/kernel/time/hrtimer.c
+index 863c0f133d48..f2815da015d8 100644
 --- a/kernel/time/hrtimer.c
 +++ b/kernel/time/hrtimer.c
-@@ -1554,17 +1554,46 @@ static enum hrtimer_restart hrtimer_wake
+@@ -1554,17 +1554,46 @@ static enum hrtimer_restart hrtimer_wakeup(struct hrtimer *timer)
  	return HRTIMER_NORESTART;
  }
  
@@ -185,7 +188,7 @@ Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
  	do {
  		set_current_state(TASK_INTERRUPTIBLE);
  		hrtimer_start_expires(&t->timer, mode);
-@@ -1604,8 +1633,8 @@ long __sched hrtimer_nanosleep_restart(s
+@@ -1604,8 +1633,8 @@ long __sched hrtimer_nanosleep_restart(struct restart_block *restart)
  	struct timespec __user  *rmtp;
  	int ret = 0;
  
@@ -196,18 +199,18 @@ Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
  	hrtimer_set_expires_tv64(&t.timer, restart->nanosleep.expires);
  
  	if (do_nanosleep(&t, HRTIMER_MODE_ABS))
-@@ -1637,8 +1666,9 @@ long hrtimer_nanosleep(struct timespec *
+@@ -1637,8 +1666,9 @@ long hrtimer_nanosleep(struct timespec64 *rqtp, struct timespec __user *rmtp,
  	if (dl_task(current) || rt_task(current))
  		slack = 0;
  
 -	hrtimer_init_on_stack(&t.timer, clockid, mode);
 +	hrtimer_init_sleeper_on_stack(&t, clockid, mode, current);
- 	hrtimer_set_expires_range_ns(&t.timer, timespec_to_ktime(*rqtp), slack);
+ 	hrtimer_set_expires_range_ns(&t.timer, timespec64_to_ktime(*rqtp), slack);
 +
  	if (do_nanosleep(&t, mode))
  		goto out;
  
-@@ -1816,10 +1846,9 @@ schedule_hrtimeout_range_clock(ktime_t *
+@@ -1818,10 +1848,9 @@ schedule_hrtimeout_range_clock(ktime_t *expires, u64 delta,
  		return -EINTR;
  	}
  
@@ -220,9 +223,11 @@ Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
  
  	hrtimer_start_expires(&t.timer, mode);
  
+diff --git a/net/core/pktgen.c b/net/core/pktgen.c
+index 96947f5d41e4..0f8b1020e307 100644
 --- a/net/core/pktgen.c
 +++ b/net/core/pktgen.c
-@@ -2252,7 +2252,8 @@ static void spin(struct pktgen_dev *pkt_
+@@ -2252,7 +2252,8 @@ static void spin(struct pktgen_dev *pkt_dev, ktime_t spin_until)
  	s64 remaining;
  	struct hrtimer_sleeper t;
  
@@ -232,7 +237,7 @@ Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
  	hrtimer_set_expires(&t.timer, spin_until);
  
  	remaining = ktime_to_ns(hrtimer_expires_remaining(&t.timer));
-@@ -2267,7 +2268,6 @@ static void spin(struct pktgen_dev *pkt_
+@@ -2267,7 +2268,6 @@ static void spin(struct pktgen_dev *pkt_dev, ktime_t spin_until)
  		} while (ktime_compare(end_time, spin_until) < 0);
  	} else {
  		/* see do_nanosleep */
@@ -240,3 +245,6 @@ Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
  		do {
  			set_current_state(TASK_INTERRUPTIBLE);
  			hrtimer_start_expires(&t.timer, HRTIMER_MODE_ABS);
+-- 
+2.1.4
+
