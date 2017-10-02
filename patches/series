@@ -49,20 +49,6 @@ futex-rt_mutex-Fix-rt_mutex_cleanup_proxy_lock.patch
 arm64-cpufeature-don-t-use-mutex-in-bringup-path.patch
 smp-hotplug-Move-unparking-of-percpu-threads-to-the-.patch
 
-###
-# get_online_cpus() rework.
-# cpus_allowed queue from sched/core
-0004-ia64-sn-hwperf-Replace-racy-task-affinity-logic.patch
-0005-powerpc-smp-Replace-open-coded-task-affinity-logic.patch
-0006-sparc-sysfs-Replace-racy-task-affinity-logic.patch
-0007-ACPI-processor-Fix-error-handling-in-__acpi_processo.patch
-0008-ACPI-processor-Replace-racy-task-affinity-logic.patch
-0009-cpufreq-ia64-Replace-racy-task-affinity-logic.patch
-0010-cpufreq-sh-Replace-racy-task-affinity-logic.patch
-0011-cpufreq-sparc-us3-Replace-racy-task-affinity-logic.patch
-0012-cpufreq-sparc-us2e-Replace-racy-task-affinity-logic.patch
-0013-crypto-N2-Replace-racy-task-affinity-logic.patch
-
 # a few patches from tip's sched/core
 0001-sched-clock-Fix-early-boot-preempt-assumption-in-__s.patch
 0001-init-Pin-init-task-to-the-boot-CPU-initially.patch
