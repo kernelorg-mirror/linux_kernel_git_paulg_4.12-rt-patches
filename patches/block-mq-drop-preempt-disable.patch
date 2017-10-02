@@ -1,19 +1,19 @@
+From 85e469a7ee1f27fac3d4c2448a1e78853774c41e Mon Sep 17 00:00:00 2001
 From: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
 Date: Tue, 14 Jul 2015 14:26:34 +0200
-Subject: block/mq: do not invoke preempt_disable()
+Subject: [PATCH] block/mq: do not invoke preempt_disable()
 
 preempt_disable() and get_cpu() don't play well together with the sleeping
 locks it tries to allocate later.
 It seems to be enough to replace it with get_cpu_light() and migrate_disable().
 
 Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
----
- block/blk-mq.c |   10 +++++-----
- 1 file changed, 5 insertions(+), 5 deletions(-)
 
+diff --git a/block/blk-mq.c b/block/blk-mq.c
+index 91b723317239..abe6579b43ec 100644
 --- a/block/blk-mq.c
 +++ b/block/blk-mq.c
-@@ -413,7 +413,7 @@ static void blk_mq_ipi_complete_request(
+@@ -440,7 +440,7 @@ static void __blk_mq_complete_request(struct request *rq)
  		return;
  	}
  
@@ -22,7 +22,7 @@ Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
  	if (!test_bit(QUEUE_FLAG_SAME_FORCE, &rq->q->queue_flags))
  		shared = cpus_share_cache(cpu, ctx->cpu);
  
-@@ -425,7 +425,7 @@ static void blk_mq_ipi_complete_request(
+@@ -452,7 +452,7 @@ static void __blk_mq_complete_request(struct request *rq)
  	} else {
  		rq->q->softirq_done_fn(rq);
  	}
@@ -30,8 +30,8 @@ Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
 +	put_cpu_light();
  }
  
- static void blk_mq_stat_add(struct request *rq)
-@@ -1143,14 +1143,14 @@ static void __blk_mq_delay_run_hw_queue(
+ /**
+@@ -1156,14 +1156,14 @@ static void __blk_mq_delay_run_hw_queue(struct blk_mq_hw_ctx *hctx, bool async,
  		return;
  
  	if (!async && !(hctx->flags & BLK_MQ_F_BLOCKING)) {
@@ -48,4 +48,7 @@ Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
 +		put_cpu_light();
  	}
  
- 	if (msecs == 0)
+ 	kblockd_schedule_delayed_work_on(blk_mq_hctx_next_cpu(hctx),
+-- 
+2.1.4
+
