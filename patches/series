@@ -16,10 +16,6 @@ timer-make-the-base-lock-raw.patch
 ############################################################
 lockdep-Fix-compilation-error-for-CONFIG_MODULES-and.patch
 
-0001-futex-Avoid-freeing-an-active-timer.patch
-0002-futex-Fix-small-and-harmless-looking-inconsistencies.patch
-0003-futex-Clarify-mark_wake_futex-memory-barrier-usage.patch
-0004-MAINTAINERS-Add-FUTEX-SUBSYSTEM.patch
 futex-rt_mutex-Fix-rt_mutex_cleanup_proxy_lock.patch
 
 arm64-cpufeature-don-t-use-mutex-in-bringup-path.patch
