@@ -14,9 +14,7 @@ timer-make-the-base-lock-raw.patch
 ############################################################
 # Stuff broken upstream, patches submitted
 ############################################################
-lockdep-Handle-statically-initialized-PER_CPU-locks-.patch
 lockdep-Fix-compilation-error-for-CONFIG_MODULES-and.patch
-lockdep-Fix-per-cpu-static-objects.patch
 
 0001-futex-Cleanup-variable-names-for-futex_top_waiter.patch
 0002-futex-Use-smp_store_release-in-mark_wake_futex.patch
