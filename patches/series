@@ -231,6 +231,7 @@ posix-timers-no-broadcast.patch
 signals-allow-rt-tasks-to-cache-one-sigqueue-struct.patch
 
 # SCHED
+sched-clock-fix-early-boot-splat-on-clock-transition.patch
 
 # GENERIC CMPXCHG
 
