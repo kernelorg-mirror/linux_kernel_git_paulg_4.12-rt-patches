@@ -1,6 +1,7 @@
+From f0b0e0a120bb3531dbbbcfe1b8870b0666dd1ca9 Mon Sep 17 00:00:00 2001
 From: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
 Date: Fri, 4 Aug 2017 17:40:42 +0200
-Subject: [PATCH 1/2] locking: don't check for __LINUX_SPINLOCK_TYPES_H on -RT
+Subject: [PATCH] locking: don't check for __LINUX_SPINLOCK_TYPES_H on -RT
  archs
 
 Upstream uses arch_spinlock_t within spinlock_t and requests that
@@ -12,26 +13,9 @@ that check does not work for us.
 Therefore I am dropping that check.
 
 Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
----
- arch/alpha/include/asm/spinlock_types.h    |    4 ----
- arch/arm/include/asm/spinlock_types.h      |    4 ----
- arch/arm64/include/asm/spinlock_types.h    |    4 ----
- arch/blackfin/include/asm/spinlock_types.h |    4 ----
- arch/hexagon/include/asm/spinlock_types.h  |    4 ----
- arch/ia64/include/asm/spinlock_types.h     |    4 ----
- arch/m32r/include/asm/spinlock_types.h     |    4 ----
- arch/metag/include/asm/spinlock_types.h    |    4 ----
- arch/mips/include/asm/spinlock_types.h     |    4 ----
- arch/mn10300/include/asm/spinlock_types.h  |    4 ----
- arch/powerpc/include/asm/spinlock_types.h  |    4 ----
- arch/s390/include/asm/spinlock_types.h     |    4 ----
- arch/sh/include/asm/spinlock_types.h       |    4 ----
- arch/sparc/include/asm/spinlock_types.h    |    4 ----
- arch/tile/include/asm/spinlock_types.h     |    4 ----
- arch/xtensa/include/asm/spinlock_types.h   |    4 ----
- include/linux/spinlock_types_up.h          |    4 ----
- 17 files changed, 68 deletions(-)
 
+diff --git a/arch/alpha/include/asm/spinlock_types.h b/arch/alpha/include/asm/spinlock_types.h
+index 54c2afce0a1d..8e08a6146dce 100644
 --- a/arch/alpha/include/asm/spinlock_types.h
 +++ b/arch/alpha/include/asm/spinlock_types.h
 @@ -1,10 +1,6 @@
@@ -45,6 +29,8 @@ Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
  typedef struct {
  	volatile unsigned int lock;
  } arch_spinlock_t;
+diff --git a/arch/arm/include/asm/spinlock_types.h b/arch/arm/include/asm/spinlock_types.h
+index 47663fcb10ad..45f4f509a431 100644
 --- a/arch/arm/include/asm/spinlock_types.h
 +++ b/arch/arm/include/asm/spinlock_types.h
 @@ -1,10 +1,6 @@
@@ -58,6 +44,8 @@ Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
  #define TICKET_SHIFT	16
  
  typedef struct {
+diff --git a/arch/arm64/include/asm/spinlock_types.h b/arch/arm64/include/asm/spinlock_types.h
+index 55be59a35e3f..ba0cf1361f65 100644
 --- a/arch/arm64/include/asm/spinlock_types.h
 +++ b/arch/arm64/include/asm/spinlock_types.h
 @@ -16,10 +16,6 @@
@@ -71,6 +59,8 @@ Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
  #include <linux/types.h>
  
  #define TICKET_SHIFT	16
+diff --git a/arch/blackfin/include/asm/spinlock_types.h b/arch/blackfin/include/asm/spinlock_types.h
+index 1a33608c958b..103b34d3dcf6 100644
 --- a/arch/blackfin/include/asm/spinlock_types.h
 +++ b/arch/blackfin/include/asm/spinlock_types.h
 @@ -7,10 +7,6 @@
@@ -84,6 +74,8 @@ Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
  #include <asm/rwlock.h>
  
  typedef struct {
+diff --git a/arch/hexagon/include/asm/spinlock_types.h b/arch/hexagon/include/asm/spinlock_types.h
+index 7a906b5214a4..d8f596fec022 100644
 --- a/arch/hexagon/include/asm/spinlock_types.h
 +++ b/arch/hexagon/include/asm/spinlock_types.h
 @@ -21,10 +21,6 @@
@@ -97,6 +89,8 @@ Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
  typedef struct {
  	volatile unsigned int lock;
  } arch_spinlock_t;
+diff --git a/arch/ia64/include/asm/spinlock_types.h b/arch/ia64/include/asm/spinlock_types.h
+index e2b42a52a6d3..0a511f277107 100644
 --- a/arch/ia64/include/asm/spinlock_types.h
 +++ b/arch/ia64/include/asm/spinlock_types.h
 @@ -1,10 +1,6 @@
@@ -110,6 +104,8 @@ Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
  typedef struct {
  	volatile unsigned int lock;
  } arch_spinlock_t;
+diff --git a/arch/m32r/include/asm/spinlock_types.h b/arch/m32r/include/asm/spinlock_types.h
+index 92e27672661f..4be1eaef684c 100644
 --- a/arch/m32r/include/asm/spinlock_types.h
 +++ b/arch/m32r/include/asm/spinlock_types.h
 @@ -1,10 +1,6 @@
@@ -123,6 +119,8 @@ Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
  typedef struct {
  	volatile int slock;
  } arch_spinlock_t;
+diff --git a/arch/metag/include/asm/spinlock_types.h b/arch/metag/include/asm/spinlock_types.h
+index b76391405fea..7c4ed51345b6 100644
 --- a/arch/metag/include/asm/spinlock_types.h
 +++ b/arch/metag/include/asm/spinlock_types.h
 @@ -1,10 +1,6 @@
@@ -136,6 +134,8 @@ Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
  typedef struct {
  	volatile unsigned int lock;
  } arch_spinlock_t;
+diff --git a/arch/mips/include/asm/spinlock_types.h b/arch/mips/include/asm/spinlock_types.h
+index 9b2528e612c0..ba8def153b8c 100644
 --- a/arch/mips/include/asm/spinlock_types.h
 +++ b/arch/mips/include/asm/spinlock_types.h
 @@ -1,10 +1,6 @@
@@ -149,6 +149,8 @@ Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
  #include <linux/types.h>
  
  #include <asm/byteorder.h>
+diff --git a/arch/mn10300/include/asm/spinlock_types.h b/arch/mn10300/include/asm/spinlock_types.h
+index 653dc519b405..b3c3c9a5c906 100644
 --- a/arch/mn10300/include/asm/spinlock_types.h
 +++ b/arch/mn10300/include/asm/spinlock_types.h
 @@ -1,10 +1,6 @@
@@ -162,6 +164,8 @@ Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
  typedef struct arch_spinlock {
  	unsigned int slock;
  } arch_spinlock_t;
+diff --git a/arch/powerpc/include/asm/spinlock_types.h b/arch/powerpc/include/asm/spinlock_types.h
+index 2351adc4fdc4..e24b225bab55 100644
 --- a/arch/powerpc/include/asm/spinlock_types.h
 +++ b/arch/powerpc/include/asm/spinlock_types.h
 @@ -1,10 +1,6 @@
@@ -175,6 +179,8 @@ Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
  typedef struct {
  	volatile unsigned int slock;
  } arch_spinlock_t;
+diff --git a/arch/s390/include/asm/spinlock_types.h b/arch/s390/include/asm/spinlock_types.h
+index fe755eec275f..d16d924d9393 100644
 --- a/arch/s390/include/asm/spinlock_types.h
 +++ b/arch/s390/include/asm/spinlock_types.h
 @@ -1,10 +1,6 @@
@@ -186,8 +192,10 @@ Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
 -#endif
 -
  typedef struct {
- 	unsigned int lock;
+ 	int lock;
  } __attribute__ ((aligned (4))) arch_spinlock_t;
+diff --git a/arch/sh/include/asm/spinlock_types.h b/arch/sh/include/asm/spinlock_types.h
+index 9b7560db06ca..01e48095fb40 100644
 --- a/arch/sh/include/asm/spinlock_types.h
 +++ b/arch/sh/include/asm/spinlock_types.h
 @@ -1,10 +1,6 @@
@@ -201,6 +209,8 @@ Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
  typedef struct {
  	volatile unsigned int lock;
  } arch_spinlock_t;
+diff --git a/arch/sparc/include/asm/spinlock_types.h b/arch/sparc/include/asm/spinlock_types.h
+index 9c454fdeaad8..019c0855bf8b 100644
 --- a/arch/sparc/include/asm/spinlock_types.h
 +++ b/arch/sparc/include/asm/spinlock_types.h
 @@ -1,10 +1,6 @@
@@ -214,6 +224,8 @@ Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
  typedef struct {
  	volatile unsigned char lock;
  } arch_spinlock_t;
+diff --git a/arch/tile/include/asm/spinlock_types.h b/arch/tile/include/asm/spinlock_types.h
+index a71f59b49c50..9311c6ff2abc 100644
 --- a/arch/tile/include/asm/spinlock_types.h
 +++ b/arch/tile/include/asm/spinlock_types.h
 @@ -15,10 +15,6 @@
@@ -227,6 +239,8 @@ Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
  #ifdef __tilegx__
  
  /* Low 15 bits are "next"; high 15 bits are "current". */
+diff --git a/arch/xtensa/include/asm/spinlock_types.h b/arch/xtensa/include/asm/spinlock_types.h
+index 7ec5ce10c9e9..d765cb2dec85 100644
 --- a/arch/xtensa/include/asm/spinlock_types.h
 +++ b/arch/xtensa/include/asm/spinlock_types.h
 @@ -1,10 +1,6 @@
@@ -240,6 +254,8 @@ Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
  typedef struct {
  	volatile unsigned int slock;
  } arch_spinlock_t;
+diff --git a/include/linux/spinlock_types_up.h b/include/linux/spinlock_types_up.h
+index c09b6407ae1b..b0243ba07fb7 100644
 --- a/include/linux/spinlock_types_up.h
 +++ b/include/linux/spinlock_types_up.h
 @@ -1,10 +1,6 @@
@@ -253,3 +269,6 @@ Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
  /*
   * include/linux/spinlock_types_up.h - spinlock type definitions for UP
   *
+-- 
+2.1.4
+
