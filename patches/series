@@ -256,6 +256,7 @@ net-prevent-abba-deadlock.patch
 net-sched-dev_deactivate_many-use-msleep-1-instead-o.patch
 net-core-remove-explicit-do_softirq-from-busy_poll_s.patch
 net_disable_NET_RX_BUSY_POLL.patch
+net-fix-compilation-when-busy-poll-is-not-enabled.patch
 
 # X86
 x86-io-apic-migra-no-unmask.patch
