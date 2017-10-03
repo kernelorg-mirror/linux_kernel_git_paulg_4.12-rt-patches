@@ -503,7 +503,8 @@ fs-jbd2-pull-your-plug-when-waiting-for-space.patch
 
 # X86
 x86-mce-timer-hrtimer.patch
-x86-mce-use-swait-queue-for-mce-wakeups.patch
+# Appears below should not be needed after merge v4.11-1249-g3dee9fb2a4ce
+# x86-mce-use-swait-queue-for-mce-wakeups.patch
 x86-stackprot-no-random-on-rt.patch
 x86-use-gen-rwsem-spinlocks-rt.patch
 x86-UV-raw_spinlock-conversion.patch
