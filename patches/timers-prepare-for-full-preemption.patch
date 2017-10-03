@@ -1,6 +1,7 @@
+From 7aa1cf5f55217acc7f8767dfe3e4e01f9e8fac4a Mon Sep 17 00:00:00 2001
 From: Ingo Molnar <mingo@elte.hu>
 Date: Fri, 3 Jul 2009 08:29:34 -0500
-Subject: timers: Prepare for full preemption
+Subject: [PATCH] timers: Prepare for full preemption
 
 When softirqs can be preempted we need to make sure that cancelling
 the timer from the active thread can not deadlock vs. a running timer
@@ -9,15 +10,11 @@ callback. Add a waitqueue to resolve that.
 Signed-off-by: Ingo Molnar <mingo@elte.hu>
 Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
 
----
- include/linux/timer.h |    2 +-
- kernel/sched/core.c   |    9 +++++++--
- kernel/time/timer.c   |   45 +++++++++++++++++++++++++++++++++++++++++----
- 3 files changed, 49 insertions(+), 7 deletions(-)
-
+diff --git a/include/linux/timer.h b/include/linux/timer.h
+index e6789b8757d5..6d0660aff33d 100644
 --- a/include/linux/timer.h
 +++ b/include/linux/timer.h
-@@ -198,7 +198,7 @@ extern void add_timer(struct timer_list
+@@ -198,7 +198,7 @@ extern void add_timer(struct timer_list *timer);
  
  extern int try_to_del_timer_sync(struct timer_list *timer);
  
@@ -26,9 +23,11 @@ Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
    extern int del_timer_sync(struct timer_list *timer);
  #else
  # define del_timer_sync(t)		del_timer(t)
+diff --git a/kernel/sched/core.c b/kernel/sched/core.c
+index a41db6beb62a..c10e8021594e 100644
 --- a/kernel/sched/core.c
 +++ b/kernel/sched/core.c
-@@ -532,11 +532,14 @@ void resched_cpu(int cpu)
+@@ -522,11 +522,14 @@ void resched_cpu(int cpu)
   */
  int get_nohz_timer_target(void)
  {
@@ -45,7 +44,7 @@ Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
  
  	rcu_read_lock();
  	for_each_domain(cpu, sd) {
-@@ -555,6 +558,8 @@ int get_nohz_timer_target(void)
+@@ -545,6 +548,8 @@ int get_nohz_timer_target(void)
  		cpu = housekeeping_any_cpu();
  unlock:
  	rcu_read_unlock();
@@ -54,6 +53,8 @@ Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
  	return cpu;
  }
  
+diff --git a/kernel/time/timer.c b/kernel/time/timer.c
+index 396469d5e698..121478a28d9e 100644
 --- a/kernel/time/timer.c
 +++ b/kernel/time/timer.c
 @@ -44,6 +44,7 @@
@@ -74,7 +75,7 @@ Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
  	unsigned long		clk;
  	unsigned long		next_expiry;
  	unsigned int		cpu;
-@@ -1119,6 +1123,33 @@ void add_timer_on(struct timer_list *tim
+@@ -1119,6 +1123,33 @@ void add_timer_on(struct timer_list *timer, int cpu)
  }
  EXPORT_SYMBOL_GPL(add_timer_on);
  
@@ -106,9 +107,9 @@ Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
 +#endif
 +
  /**
-  * del_timer - deactive a timer.
+  * del_timer - deactivate a timer.
   * @timer: the timer to be deactivated
-@@ -1174,7 +1205,7 @@ int try_to_del_timer_sync(struct timer_l
+@@ -1174,7 +1205,7 @@ int try_to_del_timer_sync(struct timer_list *timer)
  }
  EXPORT_SYMBOL(try_to_del_timer_sync);
  
@@ -117,7 +118,7 @@ Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
  /**
   * del_timer_sync - deactivate a timer and wait for the handler to finish.
   * @timer: the timer to be deactivated
-@@ -1234,7 +1265,7 @@ int del_timer_sync(struct timer_list *ti
+@@ -1234,7 +1265,7 @@ int del_timer_sync(struct timer_list *timer)
  		int ret = try_to_del_timer_sync(timer);
  		if (ret >= 0)
  			return ret;
@@ -126,7 +127,7 @@ Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
  	}
  }
  EXPORT_SYMBOL(del_timer_sync);
-@@ -1298,13 +1329,16 @@ static void expire_timers(struct timer_b
+@@ -1298,13 +1329,16 @@ static void expire_timers(struct timer_base *base, struct hlist_head *head)
  		fn = timer->function;
  		data = timer->data;
  
@@ -144,7 +145,7 @@ Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
  			raw_spin_lock_irq(&base->lock);
  		}
  	}
-@@ -1600,8 +1634,8 @@ static inline void __run_timers(struct t
+@@ -1600,8 +1634,8 @@ static inline void __run_timers(struct timer_base *base)
  		while (levels--)
  			expire_timers(base, heads + levels);
  	}
@@ -154,7 +155,7 @@ Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
  }
  
  /*
-@@ -1813,6 +1847,9 @@ static void __init init_timer_cpu(int cp
+@@ -1813,6 +1847,9 @@ static void __init init_timer_cpu(int cpu)
  		base->cpu = cpu;
  		raw_spin_lock_init(&base->lock);
  		base->clk = jiffies;
@@ -164,3 +165,6 @@ Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
  	}
  }
  
+-- 
+2.1.4
+
