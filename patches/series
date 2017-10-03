@@ -687,7 +687,7 @@ drivers-zram-fix-zcomp_stream_get-smp_processor_id-u.patch
 drm-i915-drop-trace_i915_gem_ring_dispatch-onrt.patch
 i915-bogus-warning-from-i915-when-running-on-PREEMPT.patch
 drmradeoni915_Use_preempt_disableenable_rt()_where_recommended.patch
-drmi915_Use_local_lockunlock_irq()_in_intel_pipe_update_startend().patch
+drm-i915-Use-local_lock-unlock_irq-in-intel_pipe_upd.patch
 drm-i915-init-spinlock-properly-on-RT.patch
 
 # CGROUPS
