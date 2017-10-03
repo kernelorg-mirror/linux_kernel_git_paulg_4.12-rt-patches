@@ -1,6 +1,7 @@
+From 94550dc8e1ebce3dd940ea540f033583f9aaa736 Mon Sep 17 00:00:00 2001
 From: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
 Date: Mon, 22 May 2017 21:08:08 +0200
-Subject: net/core: remove explicit do_softirq() from busy_poll_stop()
+Subject: [PATCH] net/core: remove explicit do_softirq() from busy_poll_stop()
 
 Since commit 217f69743681 ("net: busy-poll: allow preemption in
 sk_busy_loop()") there is an explicit do_softirq() invocation after
@@ -10,13 +11,12 @@ invoke do_softirq() once the softirq counter reached zero and we have
 softirq-related work pending.
 
 Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
----
- net/core/dev.c |    2 --
- 1 file changed, 2 deletions(-)
 
+diff --git a/net/core/dev.c b/net/core/dev.c
+index d07aa5ffb511..63ecc0641325 100644
 --- a/net/core/dev.c
 +++ b/net/core/dev.c
-@@ -5070,8 +5070,6 @@ static void busy_poll_stop(struct napi_s
+@@ -5198,8 +5198,6 @@ static void busy_poll_stop(struct napi_struct *napi, void *have_poll_lock)
  	if (rc == BUSY_POLL_BUDGET)
  		__napi_schedule(napi);
  	local_bh_enable();
@@ -24,4 +24,7 @@ Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
 -		do_softirq();
  }
  
- bool sk_busy_loop(struct sock *sk, int nonblock)
+ void napi_busy_loop(unsigned int napi_id,
+-- 
+2.1.4
+
