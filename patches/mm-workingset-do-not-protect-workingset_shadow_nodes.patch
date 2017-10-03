@@ -1,4 +1,4 @@
-From 7ab982d83016331e05f3984ed4ecccfca14739c6 Mon Sep 17 00:00:00 2001
+From ad867acb5f23f05b8eea1bf89ce7e42f6e9bf8d1 Mon Sep 17 00:00:00 2001
 From: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
 Date: Thu, 29 Jan 2015 17:19:44 +0100
 Subject: [PATCH] mm/workingset: Do not protect workingset_shadow_nodes with
@@ -12,7 +12,7 @@ so I catch users of it which will be introduced later.
 Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
 
 diff --git a/include/linux/swap.h b/include/linux/swap.h
-index 45e91dd6716d..4e458bdf979e 100644
+index ba5882419a7d..bcdefa817ed5 100644
 --- a/include/linux/swap.h
 +++ b/include/linux/swap.h
 @@ -11,6 +11,7 @@
@@ -34,7 +34,7 @@ index 45e91dd6716d..4e458bdf979e 100644
  /* linux/mm/page_alloc.c */
  extern unsigned long totalram_pages;
 diff --git a/mm/filemap.c b/mm/filemap.c
-index 1694623a6289..f75a6f77cceb 100644
+index 681da61080bc..3d9cd0e58578 100644
 --- a/mm/filemap.c
 +++ b/mm/filemap.c
 @@ -110,6 +110,7 @@
@@ -77,7 +77,7 @@ index 1694623a6289..f75a6f77cceb 100644
  	if (shadow) {
  		mapping->nrexceptional += nr;
 diff --git a/mm/truncate.c b/mm/truncate.c
-index 6263affdef88..d085d3d41b85 100644
+index 83a059e8cd1d..47ef312bbbee 100644
 --- a/mm/truncate.c
 +++ b/mm/truncate.c
 @@ -41,8 +41,10 @@ static void clear_shadow_entry(struct address_space *mapping, pgoff_t index,
@@ -93,10 +93,10 @@ index 6263affdef88..d085d3d41b85 100644
  unlock:
  	spin_unlock_irq(&mapping->tree_lock);
 diff --git a/mm/workingset.c b/mm/workingset.c
-index eda05c71fa49..188f46ee11be 100644
+index b8c9ab678479..5fa253835c59 100644
 --- a/mm/workingset.c
 +++ b/mm/workingset.c
-@@ -336,9 +336,10 @@ void workingset_activation(struct page *page)
+@@ -339,9 +339,10 @@ void workingset_activation(struct page *page)
   * point where they would still be useful.
   */
  
@@ -109,7 +109,7 @@ index eda05c71fa49..188f46ee11be 100644
  {
  	struct address_space *mapping = private;
  
-@@ -356,10 +357,10 @@ void workingset_update_node(struct radix_tree_node *node, void *private)
+@@ -359,10 +360,10 @@ void workingset_update_node(struct radix_tree_node *node, void *private)
  	 */
  	if (node->count && node->count == node->exceptional) {
  		if (list_empty(&node->private_list))
@@ -122,7 +122,7 @@ index eda05c71fa49..188f46ee11be 100644
  	}
  }
  
-@@ -371,9 +372,9 @@ static unsigned long count_shadow_nodes(struct shrinker *shrinker,
+@@ -374,9 +375,9 @@ static unsigned long count_shadow_nodes(struct shrinker *shrinker,
  	unsigned long cache;
  
  	/* list_lru lock nests inside IRQ-safe mapping->tree_lock */
@@ -135,9 +135,9 @@ index eda05c71fa49..188f46ee11be 100644
  
  	/*
  	 * Approximate a reasonable limit for the radix tree nodes
-@@ -473,15 +474,15 @@ static enum lru_status shadow_lru_isolate(struct list_head *item,
- 		goto out_invalid;
+@@ -477,15 +478,15 @@ static enum lru_status shadow_lru_isolate(struct list_head *item,
  	inc_node_state(page_pgdat(virt_to_page(node)), WORKINGSET_NODERECLAIM);
+ 	inc_memcg_page_state(virt_to_page(node), WORKINGSET_NODERECLAIM);
  	__radix_tree_delete_node(&mapping->page_tree, node,
 -				 workingset_update_node, mapping);
 +				 __workingset_update_node, mapping);
@@ -154,7 +154,7 @@ index eda05c71fa49..188f46ee11be 100644
  	spin_lock(lru_lock);
  	return ret;
  }
-@@ -492,9 +493,9 @@ static unsigned long scan_shadow_nodes(struct shrinker *shrinker,
+@@ -496,9 +497,9 @@ static unsigned long scan_shadow_nodes(struct shrinker *shrinker,
  	unsigned long ret;
  
  	/* list_lru lock nests inside IRQ-safe mapping->tree_lock */
@@ -167,7 +167,7 @@ index eda05c71fa49..188f46ee11be 100644
  	return ret;
  }
  
-@@ -532,7 +533,7 @@ static int __init workingset_init(void)
+@@ -536,7 +537,7 @@ static int __init workingset_init(void)
  	pr_info("workingset: timestamp_bits=%d max_order=%d bucket_order=%u\n",
  	       timestamp_bits, max_order, bucket_order);
  
@@ -176,7 +176,7 @@ index eda05c71fa49..188f46ee11be 100644
  	if (ret)
  		goto err;
  	ret = register_shrinker(&workingset_shadow_shrinker);
-@@ -540,7 +541,7 @@ static int __init workingset_init(void)
+@@ -544,7 +545,7 @@ static int __init workingset_init(void)
  		goto err_list_lru;
  	return 0;
  err_list_lru:
