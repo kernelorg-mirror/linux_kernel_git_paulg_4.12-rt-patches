@@ -1,6 +1,7 @@
+From faf413276caf13c19c615c5a92078c5c067a95e7 Mon Sep 17 00:00:00 2001
 From: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
 Date: Thu, 25 Apr 2013 18:12:52 +0200
-Subject: drm/i915: drop trace_i915_gem_ring_dispatch on rt
+Subject: [PATCH] drm/i915: drop trace_i915_gem_ring_dispatch on rt
 
 This tracepoint is responsible for:
 
@@ -37,22 +38,25 @@ Chris Wilson does not like to move i915_trace_irq_get() out of the macro
 
 so it is gone now on RT.
 
-
 Reported-by: Joakim Hernberg <jbh@alchemy.lu>
 Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
----
- drivers/gpu/drm/i915/i915_gem_execbuffer.c |    2 ++
- 1 file changed, 2 insertions(+)
+[PG: update for tracepoint rename done in mainline 1cce8922df06]
+Signed-off-by: Paul Gortmaker <paul.gortmaker@windriver.com>
 
+diff --git a/drivers/gpu/drm/i915/i915_gem_execbuffer.c b/drivers/gpu/drm/i915/i915_gem_execbuffer.c
+index a3e59c8ef27b..4fccea961c5c 100644
 --- a/drivers/gpu/drm/i915/i915_gem_execbuffer.c
 +++ b/drivers/gpu/drm/i915/i915_gem_execbuffer.c
-@@ -1445,7 +1445,9 @@ execbuf_submit(struct i915_execbuffer_pa
- 	if (ret)
- 		return ret;
+@@ -1794,7 +1794,9 @@ i915_gem_do_execbuffer(struct drm_device *dev, void *data,
+ 	params->dispatch_flags          = dispatch_flags;
+ 	params->ctx                     = ctx;
  
 +#ifndef CONFIG_PREEMPT_RT_BASE
- 	trace_i915_gem_ring_dispatch(params->request, params->dispatch_flags);
+ 	trace_i915_gem_request_queue(params->request, dispatch_flags);
 +#endif
  
- 	i915_gem_execbuffer_move_to_active(vmas, params->request);
- 
+ 	ret = execbuf_submit(params, args, &eb->vmas);
+ err_request:
+-- 
+2.1.4
+
