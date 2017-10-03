@@ -1,7 +1,7 @@
+From 16e8c00617167c8b27c7efd1e97924f3fc28d0ad Mon Sep 17 00:00:00 2001
 From: Thomas Gleixner <tglx@linutronix.de>
 Date: Thu, 31 Aug 2017 11:03:10 +0000
-Subject: [PATCH 20/25] mac80211_hwsim: Replace hrtimer tasklet with softirq
- hrtimer
+Subject: [PATCH] mac80211_hwsim: Replace hrtimer tasklet with softirq hrtimer
 
 Switch the timer to CLOCK_MONOTONIC_SOFT, which executed the timer
 callback in softirq context and remove the hrtimer_tasklet.
@@ -12,13 +12,12 @@ Cc: Johannes Berg <johannes@sipsolutions.net>
 Cc: Kalle Valo <kvalo@codeaurora.org>
 Cc: linux-wireless@vger.kernel.org
 Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
----
- drivers/net/wireless/mac80211_hwsim.c |   44 +++++++++++++++-------------------
- 1 file changed, 20 insertions(+), 24 deletions(-)
 
+diff --git a/drivers/net/wireless/mac80211_hwsim.c b/drivers/net/wireless/mac80211_hwsim.c
+index 87444af20fc5..5d1890012359 100644
 --- a/drivers/net/wireless/mac80211_hwsim.c
 +++ b/drivers/net/wireless/mac80211_hwsim.c
-@@ -531,7 +531,7 @@ struct mac80211_hwsim_data {
+@@ -537,7 +537,7 @@ struct mac80211_hwsim_data {
  	unsigned int rx_filter;
  	bool started, idle, scanning;
  	struct mutex mutex;
@@ -27,7 +26,7 @@ Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
  	enum ps_mode {
  		PS_DISABLED, PS_ENABLED, PS_AUTO_POLL, PS_MANUAL_POLL
  	} ps;
-@@ -1408,7 +1408,7 @@ static void mac80211_hwsim_stop(struct i
+@@ -1414,7 +1414,7 @@ static void mac80211_hwsim_stop(struct ieee80211_hw *hw)
  {
  	struct mac80211_hwsim_data *data = hw->priv;
  	data->started = false;
@@ -36,7 +35,7 @@ Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
  	wiphy_debug(hw->wiphy, "%s\n", __func__);
  }
  
-@@ -1531,14 +1531,12 @@ static enum hrtimer_restart
+@@ -1537,14 +1537,12 @@ static enum hrtimer_restart
  mac80211_hwsim_beacon(struct hrtimer *timer)
  {
  	struct mac80211_hwsim_data *data =
@@ -53,7 +52,7 @@ Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
  
  	ieee80211_iterate_active_interfaces_atomic(
  		hw, IEEE80211_IFACE_ITER_NORMAL,
-@@ -1550,11 +1548,9 @@ mac80211_hwsim_beacon(struct hrtimer *ti
+@@ -1556,11 +1554,9 @@ mac80211_hwsim_beacon(struct hrtimer *timer)
  		data->bcn_delta = 0;
  	}
  
@@ -68,9 +67,9 @@ Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
  }
  
  static const char * const hwsim_chanwidths[] = {
-@@ -1604,15 +1600,15 @@ static int mac80211_hwsim_config(struct
+@@ -1634,15 +1630,15 @@ static int mac80211_hwsim_config(struct ieee80211_hw *hw, u32 changed)
+ 	mutex_unlock(&data->mutex);
  
- 	data->power_level = conf->power_level;
  	if (!data->started || !data->beacon_int)
 -		tasklet_hrtimer_cancel(&data->beacon_timer);
 -	else if (!hrtimer_is_queued(&data->beacon_timer.timer)) {
@@ -89,7 +88,7 @@ Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
  	}
  
  	return 0;
-@@ -1675,7 +1671,7 @@ static void mac80211_hwsim_bss_info_chan
+@@ -1705,7 +1701,7 @@ static void mac80211_hwsim_bss_info_changed(struct ieee80211_hw *hw,
  			    info->enable_beacon, info->beacon_int);
  		vp->bcn_en = info->enable_beacon;
  		if (data->started &&
@@ -98,7 +97,7 @@ Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
  		    info->enable_beacon) {
  			u64 tsf, until_tbtt;
  			u32 bcn_int;
-@@ -1683,9 +1679,9 @@ static void mac80211_hwsim_bss_info_chan
+@@ -1713,9 +1709,9 @@ static void mac80211_hwsim_bss_info_changed(struct ieee80211_hw *hw,
  			tsf = mac80211_hwsim_get_tsf(hw, vif);
  			bcn_int = data->beacon_int;
  			until_tbtt = bcn_int - do_div(tsf, bcn_int);
@@ -111,7 +110,7 @@ Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
  		} else if (!info->enable_beacon) {
  			unsigned int count = 0;
  			ieee80211_iterate_active_interfaces_atomic(
-@@ -1694,7 +1690,7 @@ static void mac80211_hwsim_bss_info_chan
+@@ -1724,7 +1720,7 @@ static void mac80211_hwsim_bss_info_changed(struct ieee80211_hw *hw,
  			wiphy_debug(hw->wiphy, "  beaconing vifs remaining: %u",
  				    count);
  			if (count == 0) {
@@ -120,7 +119,7 @@ Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
  				data->beacon_int = 0;
  			}
  		}
-@@ -2669,9 +2665,9 @@ static int mac80211_hwsim_new_radio(stru
+@@ -2717,9 +2713,9 @@ static int mac80211_hwsim_new_radio(struct genl_info *info,
  				    data->debugfs,
  				    data, &hwsim_simulate_radar);
  
@@ -133,3 +132,6 @@ Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
  
  	spin_lock_bh(&hwsim_radio_lock);
  	list_add_tail(&data->list, &hwsim_radios);
+-- 
+2.1.4
+
