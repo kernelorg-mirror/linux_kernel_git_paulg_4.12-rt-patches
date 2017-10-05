@@ -1,4 +1,4 @@
-From 40d93e889941fb9b8b2ace0ff60f745cb3d0710a Mon Sep 17 00:00:00 2001
+From d105bfa39cad93515abd7c2aea20a21be8e3edf9 Mon Sep 17 00:00:00 2001
 From: "Paul E. McKenney" <paulmck@linux.vnet.ibm.com>
 Date: Mon, 4 Nov 2013 13:21:10 -0800
 Subject: [PATCH] rcu: Eliminate softirq processing from rcutree
@@ -18,7 +18,7 @@ Signed-off-by: Paul E. McKenney <paulmck@linux.vnet.ibm.com>
 Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
 
 diff --git a/kernel/rcu/tree.c b/kernel/rcu/tree.c
-index 120e037b3d0d..651e5189d06a 100644
+index f28c520790e2..83c89e4fcc29 100644
 --- a/kernel/rcu/tree.c
 +++ b/kernel/rcu/tree.c
 @@ -58,6 +58,11 @@
@@ -33,7 +33,7 @@ index 120e037b3d0d..651e5189d06a 100644
  
  #include "tree.h"
  #include "rcu.h"
-@@ -3155,18 +3160,17 @@ __rcu_process_callbacks(struct rcu_state *rsp)
+@@ -3058,18 +3063,17 @@ __rcu_process_callbacks(struct rcu_state *rsp)
  /*
   * Do RCU core processing for the current CPU.
   */
@@ -54,7 +54,7 @@ index 120e037b3d0d..651e5189d06a 100644
  /*
   * Schedule RCU callback invocation.  If the specified type of RCU
   * does not support RCU priority boosting, just do a direct call,
-@@ -3178,18 +3182,105 @@ static void invoke_rcu_callbacks(struct rcu_state *rsp, struct rcu_data *rdp)
+@@ -3081,18 +3085,105 @@ static void invoke_rcu_callbacks(struct rcu_state *rsp, struct rcu_data *rdp)
  {
  	if (unlikely(!READ_ONCE(rcu_scheduler_fully_active)))
  		return;
@@ -167,7 +167,7 @@ index 120e037b3d0d..651e5189d06a 100644
  
  /*
   * Handle any core-RCU processing required by a call_rcu() invocation.
-@@ -4369,7 +4460,6 @@ void __init rcu_init(void)
+@@ -4243,7 +4334,6 @@ void __init rcu_init(void)
  	if (dump_tree)
  		rcu_dump_rcu_node_tree(&rcu_sched_state);
  	__rcu_init_preempt();
@@ -176,12 +176,12 @@ index 120e037b3d0d..651e5189d06a 100644
  	/*
  	 * We don't need protection against CPU-hotplug here because
 diff --git a/kernel/rcu/tree.h b/kernel/rcu/tree.h
-index c988878ad7aa..3727d8d7c43c 100644
+index b75cad4e441c..0606d1a68cc8 100644
 --- a/kernel/rcu/tree.h
 +++ b/kernel/rcu/tree.h
-@@ -599,12 +599,10 @@ extern struct rcu_state rcu_preempt_state;
- 
+@@ -468,12 +468,10 @@ extern struct rcu_state rcu_preempt_state;
  int rcu_dynticks_snap(struct rcu_dynticks *rdtp);
+ bool rcu_eqs_special_set(int cpu);
  
 -#ifdef CONFIG_RCU_BOOST
  DECLARE_PER_CPU(unsigned int, rcu_cpu_kthread_status);
@@ -192,7 +192,7 @@ index c988878ad7aa..3727d8d7c43c 100644
  
  #ifndef RCU_TREE_NONCORE
  
-@@ -624,10 +622,9 @@ void call_rcu(struct rcu_head *head, rcu_callback_t func);
+@@ -493,10 +491,9 @@ void call_rcu(struct rcu_head *head, rcu_callback_t func);
  static void __init __rcu_init_preempt(void);
  static void rcu_initiate_boost(struct rcu_node *rnp, unsigned long flags);
  static void rcu_preempt_boost_start_gp(struct rcu_node *rnp);
@@ -205,7 +205,7 @@ index c988878ad7aa..3727d8d7c43c 100644
  						 struct rcu_node *rnp);
  #endif /* #ifdef CONFIG_RCU_BOOST */
 diff --git a/kernel/rcu/tree_plugin.h b/kernel/rcu/tree_plugin.h
-index 6b07cb89e91c..47c77c689ba8 100644
+index 5d05aa37126b..d91beb6cf392 100644
 --- a/kernel/rcu/tree_plugin.h
 +++ b/kernel/rcu/tree_plugin.h
 @@ -24,28 +24,10 @@
