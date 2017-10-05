@@ -133,7 +133,9 @@ iommu-amd-Use-raw_cpu_ptr-instead-of-get_cpu_ptr-for.patch
 sparc64-use-generic-rwsem-spinlocks-rt.patch
 
 # SRCU
-kernel-SRCU-provide-a-static-initializer.patch
+# in 4.12, SRCU split three ways (tree, classic, tiny).  Since
+# the only user of this was a patch from 5y ago drop it for now
+# kernel-SRCU-provide-a-static-initializer.patch
 
 ############################################################
 # Submitted to mips ML
@@ -650,7 +652,8 @@ net-fix-iptable-xt-write-recseq-begin-rt-fallout.patch
 net-make-devnet_rename_seq-a-mutex.patch
 
 # CRYPTO
-peterz-srcu-crypto-chain.patch
+# This claimed to be an issue on mainline.  Five years ago.  :-/
+# peterz-srcu-crypto-chain.patch
 
 # LOCKDEP
 lockdep-selftest-only-do-hardirq-context-test-for-raw-spinlock.patch
