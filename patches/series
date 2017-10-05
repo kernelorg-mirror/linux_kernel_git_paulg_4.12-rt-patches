@@ -164,7 +164,6 @@ sparc64-use-generic-rwsem-spinlocks-rt.patch
 ############################################################
 # Stuff which should go upstream ASAP
 ############################################################
-CPUFREQ-Loongson2-drop-set_cpus_allowed_ptr.patch
 kernel-sched-Provide-a-pointer-to-the-valid-CPU-mask.patch
 add_migrate_disable.patch
 
