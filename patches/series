@@ -16,8 +16,6 @@ timer-make-the-base-lock-raw.patch
 ############################################################
 lockdep-Fix-compilation-error-for-CONFIG_MODULES-and.patch
 
-futex-rt_mutex-Fix-rt_mutex_cleanup_proxy_lock.patch
-
 smp-hotplug-Move-unparking-of-percpu-threads-to-the-.patch
 
 # a few patches from tip's sched/core
