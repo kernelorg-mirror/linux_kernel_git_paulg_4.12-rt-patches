@@ -1,4 +1,4 @@
-From b2362d211fd42017016d052853748b5fdb62f9a9 Mon Sep 17 00:00:00 2001
+From 97ab74646324465d04881aa841a0d4352590b30a Mon Sep 17 00:00:00 2001
 From: Josh Cartwright <joshc@ni.com>
 Date: Thu, 11 Feb 2016 11:54:01 -0600
 Subject: [PATCH] KVM: arm/arm64: downgrade preempt_disable()d region to
@@ -19,10 +19,10 @@ Reported-by: Manish Jaggi <Manish.Jaggi@caviumnetworks.com>
 Signed-off-by: Josh Cartwright <joshc@ni.com>
 Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
 
-diff --git a/arch/arm/kvm/arm.c b/arch/arm/kvm/arm.c
-index 8a31906bdc9b..21af11e13b92 100644
---- a/arch/arm/kvm/arm.c
-+++ b/arch/arm/kvm/arm.c
+diff --git a/virt/kvm/arm/arm.c b/virt/kvm/arm/arm.c
+index 3417e184c8e1..7d569ec59c46 100644
+--- a/virt/kvm/arm/arm.c
++++ b/virt/kvm/arm/arm.c
 @@ -628,7 +628,7 @@ int kvm_arch_vcpu_ioctl_run(struct kvm_vcpu *vcpu, struct kvm_run *run)
  		 * involves poking the GIC, which must be done in a
  		 * non-preemptible context.
