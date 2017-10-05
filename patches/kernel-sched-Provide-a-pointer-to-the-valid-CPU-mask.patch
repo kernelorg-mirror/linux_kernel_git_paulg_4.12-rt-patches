@@ -1,4 +1,4 @@
-From 6246e636c994a42d829368b839c3c2974ca83a9e Mon Sep 17 00:00:00 2001
+From 778830b0173c4a9e6f649a0976b2ec0b4a97c067 Mon Sep 17 00:00:00 2001
 From: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
 Date: Tue, 4 Apr 2017 12:50:16 +0200
 Subject: [PATCH] kernel: sched: Provide a pointer to the valid CPU mask
@@ -106,7 +106,7 @@ index 8cab633e0e5a..f64555ea9068 100644
  
  out_unlock:
 diff --git a/arch/mips/kernel/traps.c b/arch/mips/kernel/traps.c
-index b49e7bf9f950..176d2777a5d7 100644
+index 9681b5877140..a22a6f347e00 100644
 --- a/arch/mips/kernel/traps.c
 +++ b/arch/mips/kernel/traps.c
 @@ -1191,12 +1191,12 @@ static void mt_ase_fp_affinity(void)
@@ -223,7 +223,7 @@ index e2cd2cd3b28a..822873226a19 100644
  			  current->pid, current->comm,
  			  cpumask_pr_args(proc_mask));
 diff --git a/drivers/infiniband/hw/hfi1/sdma.c b/drivers/infiniband/hw/hfi1/sdma.c
-index 5cde1ecda0fe..d8555c2d232c 100644
+index bfd0d5187e9b..2ebd9e1898a0 100644
 --- a/drivers/infiniband/hw/hfi1/sdma.c
 +++ b/drivers/infiniband/hw/hfi1/sdma.c
 @@ -856,14 +856,13 @@ struct sdma_engine *sdma_select_user_engine(struct hfi1_devdata *dd,
@@ -284,10 +284,10 @@ index 88c355574aa0..5fe112bce201 100644
  
  int proc_pid_status(struct seq_file *m, struct pid_namespace *ns,
 diff --git a/include/linux/init_task.h b/include/linux/init_task.h
-index 2c487e0879d5..f760c3ac8fc6 100644
+index e049526bc188..f28c5a9c6331 100644
 --- a/include/linux/init_task.h
 +++ b/include/linux/init_task.h
-@@ -226,7 +226,8 @@ extern struct cred init_cred;
+@@ -240,7 +240,8 @@ extern struct cred init_cred;
  	.static_prio	= MAX_PRIO-20,					\
  	.normal_prio	= MAX_PRIO-20,					\
  	.policy		= SCHED_NORMAL,					\
@@ -298,7 +298,7 @@ index 2c487e0879d5..f760c3ac8fc6 100644
  	.mm		= NULL,						\
  	.active_mm	= &init_mm,					\
 diff --git a/include/linux/sched.h b/include/linux/sched.h
-index 6a96d7392844..8214168f9be2 100644
+index 3dfa5f99d6ee..29eec83a4cf5 100644
 --- a/include/linux/sched.h
 +++ b/include/linux/sched.h
 @@ -535,7 +535,8 @@ struct task_struct {
@@ -311,7 +311,7 @@ index 6a96d7392844..8214168f9be2 100644
  
  #ifdef CONFIG_PREEMPT_RCU
  	int				rcu_read_lock_nesting;
-@@ -1224,7 +1225,7 @@ extern struct pid *cad_pid;
+@@ -1231,7 +1232,7 @@ extern struct pid *cad_pid;
  #define PF_KTHREAD		0x00200000	/* I am a kernel thread */
  #define PF_RANDOMIZE		0x00400000	/* Randomize virtual address space */
  #define PF_SWAPWRITE		0x00800000	/* Allowed to write to swap */
@@ -334,11 +334,11 @@ index f6501f4f6040..cc7a3e699f87 100644
  }
  
 diff --git a/kernel/fork.c b/kernel/fork.c
-index b30196a00b0d..5d8e25b1a0de 100644
+index 06d759ab4c62..340633f09d43 100644
 --- a/kernel/fork.c
 +++ b/kernel/fork.c
-@@ -539,6 +539,8 @@ static struct task_struct *dup_task_struct(struct task_struct *orig, int node)
- 	tsk->stack_canary = get_random_int();
+@@ -563,6 +563,8 @@ static struct task_struct *dup_task_struct(struct task_struct *orig, int node)
+ 	tsk->stack_canary = get_random_long();
  #endif
  
 +	if (orig->cpus_ptr == &orig->cpus_mask)
@@ -347,7 +347,7 @@ index b30196a00b0d..5d8e25b1a0de 100644
  	 * One for us, one for whoever does the "release_task()" (usually
  	 * parent)
 diff --git a/kernel/sched/core.c b/kernel/sched/core.c
-index 47a7bdb8bd52..67fee2d66540 100644
+index acfd9f8778a0..3ea8c777663f 100644
 --- a/kernel/sched/core.c
 +++ b/kernel/sched/core.c
 @@ -984,7 +984,7 @@ static struct rq *__migrate_task(struct rq *rq, struct rq_flags *rf,
@@ -591,7 +591,7 @@ index a2ce59015642..ce9233cd1126 100644
  				     !dl_task(task) ||
  				     !task_on_rq_queued(task))) {
 diff --git a/kernel/sched/fair.c b/kernel/sched/fair.c
-index a903276fcb62..a87950eaa2f2 100644
+index d71109321841..92e0bbbf2b3d 100644
 --- a/kernel/sched/fair.c
 +++ b/kernel/sched/fair.c
 @@ -1547,7 +1547,7 @@ static void task_numa_compare(struct task_numa_env *env,
@@ -742,7 +742,7 @@ index 979b7341008a..a05a54efc0ee 100644
  				     !rt_task(task) ||
  				     !task_on_rq_queued(task))) {
 diff --git a/kernel/trace/trace_hwlat.c b/kernel/trace/trace_hwlat.c
-index 21ea6ae77d93..0cdf70878312 100644
+index d7c8e4ec3d9d..518c61a1bceb 100644
 --- a/kernel/trace/trace_hwlat.c
 +++ b/kernel/trace/trace_hwlat.c
 @@ -279,7 +279,7 @@ static void move_to_next_cpu(void)
