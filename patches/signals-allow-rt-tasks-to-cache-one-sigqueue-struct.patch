@@ -1,4 +1,4 @@
-From 45c8437b6c2de304c567665b4521f88638bc8953 Mon Sep 17 00:00:00 2001
+From fb8e17a618e797862727494084cd3eefe65d1c75 Mon Sep 17 00:00:00 2001
 From: Thomas Gleixner <tglx@linutronix.de>
 Date: Fri, 3 Jul 2009 08:44:56 -0500
 Subject: [PATCH] signals: Allow rt tasks to cache one sigqueue struct
@@ -9,7 +9,7 @@ task struct.
 Signed-off-by: Thomas Gleixner <tglx@linutronix.de>
 
 diff --git a/include/linux/sched.h b/include/linux/sched.h
-index 6d15f97efbd4..b82db69ba085 100644
+index f0e26b65534e..478da6a95a6f 100644
 --- a/include/linux/sched.h
 +++ b/include/linux/sched.h
 @@ -753,6 +753,8 @@ struct task_struct {
@@ -22,7 +22,7 @@ index 6d15f97efbd4..b82db69ba085 100644
  	sigset_t			real_blocked;
  	/* Restored if set_restore_sigmask() was used: */
 diff --git a/include/linux/signal.h b/include/linux/signal.h
-index 94ad6eea9550..453d843d92a5 100644
+index 1f5a16620693..e4dc73c31289 100644
 --- a/include/linux/signal.h
 +++ b/include/linux/signal.h
 @@ -231,6 +231,7 @@ static inline void init_sigpending(struct sigpending *sig)
@@ -47,10 +47,10 @@ index 516acdb0e0ec..e8c8f882b930 100644
  	spin_unlock(&sighand->siglock);
  
 diff --git a/kernel/fork.c b/kernel/fork.c
-index 5d8e25b1a0de..287f66f1bb71 100644
+index 2791d7d23caa..f31a0b0341e0 100644
 --- a/kernel/fork.c
 +++ b/kernel/fork.c
-@@ -1595,6 +1595,7 @@ static __latent_entropy struct task_struct *copy_process(
+@@ -1631,6 +1631,7 @@ static __latent_entropy struct task_struct *copy_process(
  	spin_lock_init(&p->alloc_lock);
  
  	init_sigpending(&p->pending);
@@ -59,7 +59,7 @@ index 5d8e25b1a0de..287f66f1bb71 100644
  	p->utime = p->stime = p->gtime = 0;
  #ifdef CONFIG_ARCH_HAS_SCALED_CPUTIME
 diff --git a/kernel/signal.c b/kernel/signal.c
-index 7b4976b0ea31..2ef4885a30d7 100644
+index 60da32dd6420..042a263e94bc 100644
 --- a/kernel/signal.c
 +++ b/kernel/signal.c
 @@ -19,6 +19,7 @@
@@ -172,17 +172,17 @@ index 7b4976b0ea31..2ef4885a30d7 100644
   * Flush all pending signals for this kthread.
   */
  void flush_signals(struct task_struct *t)
-@@ -532,7 +590,7 @@ static void collect_signal(int sig, struct sigpending *list, siginfo_t *info)
- still_pending:
- 		list_del_init(&first->list);
- 		copy_siginfo(info, &first->info);
+@@ -539,7 +597,7 @@ static void collect_signal(int sig, struct sigpending *list, siginfo_t *info,
+ 			(info->si_code == SI_TIMER) &&
+ 			(info->si_sys_private);
+ 
 -		__sigqueue_free(first);
 +		sigqueue_free_current(first);
  	} else {
  		/*
  		 * Ok, it wasn't in the queue.  This must be
-@@ -567,6 +625,8 @@ int dequeue_signal(struct task_struct *tsk, sigset_t *mask, siginfo_t *info)
- {
+@@ -575,6 +633,8 @@ int dequeue_signal(struct task_struct *tsk, sigset_t *mask, siginfo_t *info)
+ 	bool resched_timer = false;
  	int signr;
  
 +	WARN_ON_ONCE(tsk != current);
@@ -190,7 +190,7 @@ index 7b4976b0ea31..2ef4885a30d7 100644
  	/* We only dequeue private signals from ourselves, we don't let
  	 * signalfd steal them
  	 */
-@@ -1496,7 +1556,8 @@ EXPORT_SYMBOL(kill_pid);
+@@ -1504,7 +1564,8 @@ EXPORT_SYMBOL(kill_pid);
   */
  struct sigqueue *sigqueue_alloc(void)
  {
