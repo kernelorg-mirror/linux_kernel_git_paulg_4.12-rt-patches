@@ -1,4 +1,4 @@
-From a7f85f191b9eb24401a3b13bd580ea5d2ad43f7c Mon Sep 17 00:00:00 2001
+From 2f8e7422b67cbf8a078bc0eb1deefbbb9ee25a7a Mon Sep 17 00:00:00 2001
 From: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
 Date: Tue, 30 May 2017 16:39:01 +0200
 Subject: [PATCH] char/random: don't print that the init is done
@@ -143,27 +143,27 @@ also could skip it.
 Signed-off-by: Sebastian Andrzej Siewior <bigeasy@linutronix.de>
 
 diff --git a/drivers/char/random.c b/drivers/char/random.c
-index 2267cebadf63..deab4608f89a 100644
+index 55102f4795f0..43a3cdb1e88b 100644
 --- a/drivers/char/random.c
 +++ b/drivers/char/random.c
-@@ -808,7 +808,7 @@ static int crng_fast_load(const char *cp, size_t len)
+@@ -809,7 +809,7 @@ static int crng_fast_load(const char *cp, size_t len)
  		invalidate_batched_entropy();
  		crng_init = 1;
  		wake_up_interruptible(&crng_init_wait);
 -		pr_notice("random: fast init done\n");
 +		/* pr_notice("random: fast init done\n"); */
  	}
- 	spin_unlock_irqrestore(&primary_crng.lock, flags);
  	return 1;
-@@ -847,7 +847,7 @@ static void crng_reseed(struct crng_state *crng, struct entropy_store *r)
+ }
+@@ -848,7 +848,7 @@ static void crng_reseed(struct crng_state *crng, struct entropy_store *r)
  		crng_init = 2;
  		process_random_ready_list();
  		wake_up_interruptible(&crng_init_wait);
 -		pr_notice("random: crng init done\n");
 +		/* pr_notice("random: crng init done\n"); */
  	}
- 	spin_unlock_irqrestore(&primary_crng.lock, flags);
  }
+ 
 -- 
 2.1.4
 
