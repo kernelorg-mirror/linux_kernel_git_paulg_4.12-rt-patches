@@ -16,8 +16,6 @@ timer-make-the-base-lock-raw.patch
 ############################################################
 lockdep-Fix-compilation-error-for-CONFIG_MODULES-and.patch
 
-smp-hotplug-Move-unparking-of-percpu-threads-to-the-.patch
-
 # a few patches from tip's sched/core
 sched-clock-Initialize-all-per-CPU-state-before-swit.patch
 x86-tsc-sched-clock-clocksource-Use-clocksource-watc.patch
